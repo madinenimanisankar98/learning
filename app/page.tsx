@@ -1,7 +1,7 @@
 import AnimatedBackground from "@/components/ui/AnimatedBackground";
 import ThemeToggle from "@/components/ui/ThemeToggle";
-import ThemePicker from "@/components/theme/ThemePicker";
 import LearningCard from "@/components/home/LearningCard";
+import AnimatedTitle from "@/components/home/AnimatedTitle";
 
 export default function HomePage() {
   return (
@@ -9,20 +9,21 @@ export default function HomePage() {
       <AnimatedBackground />
       <main className="mx-auto flex min-h-screen max-w-6xl flex-col px-6 py-10">
         <header className="flex items-center justify-between">
-          <span className="text-sm font-semibold uppercase tracking-widest text-primary dark:text-accent">
-            AI Learning
-          </span>
-          <div className="flex items-center gap-4">
-            <ThemePicker />
-            <ThemeToggle />
+          <div className="flex items-center gap-3">
+            <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_12px_rgb(var(--accent)/0.8)]" />
+            <span className="text-sm font-semibold uppercase tracking-[0.25em] text-primary dark:text-slate-200">
+              AI Learning
+            </span>
           </div>
+          <ThemeToggle />
         </header>
 
         <section className="mt-16 text-center">
-          <h1 className="bg-brand-gradient bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-6xl">
-            AI PERSONAL LEARNING ASSISTANT
-          </h1>
-          <p className="mt-5 text-lg text-slate-600 dark:text-slate-300">
+          <AnimatedTitle
+            text="AI PERSONAL LEARNING ASSISTANT"
+            className="text-4xl font-bold tracking-tight sm:text-6xl"
+          />
+          <p className="fade-up mt-6 font-serif text-lg italic text-slate-600 dark:text-slate-300">
             Your Personal AI Teacher – Learn, Practice and Improve.
           </p>
         </section>
@@ -34,7 +35,7 @@ export default function HomePage() {
             iconName="code"
             title="PROGRAMMING QUESTIONS"
             description="Learn programming with suitable languages, working code, line-by-line explanations, examples, and coding tests."
-            delay={0.1}
+            delay={0.3}
           />
           <LearningCard
             href="/theory"
@@ -42,7 +43,7 @@ export default function HomePage() {
             iconName="book"
             title="THEORY QUESTIONS"
             description="Understand difficult academic concepts through simple explanations, diagrams, real-world examples, interactive games, and examinations."
-            delay={0.25}
+            delay={0.45}
           />
         </section>
 
@@ -53,7 +54,7 @@ export default function HomePage() {
             iconName="history"
             title="HISTORY"
             description="Revisit your previous questions, lessons and explanations."
-            delay={0.35}
+            delay={0.6}
             compact
           />
           <LearningCard
@@ -62,7 +63,7 @@ export default function HomePage() {
             iconName="gamepad"
             title="STUDY GAMES"
             description="Quick matching games that test your memory of key concepts."
-            delay={0.45}
+            delay={0.7}
             compact
           />
           <LearningCard
@@ -71,7 +72,7 @@ export default function HomePage() {
             iconName="terminal"
             title="SYNTAX"
             description="Every topic for each language, with syntax, example and output."
-            delay={0.55}
+            delay={0.8}
             compact
           />
           <LearningCard
@@ -80,12 +81,12 @@ export default function HomePage() {
             iconName="trophy"
             title="CODE GAMES"
             description="Coding challenges with lives, scores and streaks in every language."
-            delay={0.65}
+            delay={0.9}
             compact
           />
         </section>
 
-        <footer className="mt-12 text-center text-sm text-slate-500 dark:text-slate-400">
+        <footer className="mt-12 text-center font-serif text-sm italic text-slate-500 dark:text-slate-400">
           Learn Smarter. Understand Better. Practice More.
         </footer>
       </main>

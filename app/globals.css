@@ -2,46 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Default theme: Ocean */
+/* Classic design: ivory paper, navy ink, gold accent */
 :root {
-  --page-bg: 255 248 225;
-  --primary: 146 64 14;
-  --secondary: 217 119 6;
-  --accent: 252 211 77;
-  --grad-1: 146 64 14;
-  --grad-2: 217 119 6;
-  --grad-3: 252 211 77;
+  --page-bg: 250 247 240;
+  --primary: 27 42 65;
+  --secondary: 61 90 128;
+  --accent: 191 145 47;
+  --grad-1: 27 42 65;
+  --grad-2: 61 90 128;
+  --grad-3: 191 145 47;
   color-scheme: light;
 }
 
-[data-theme="forest"] {
-  --primary: 20 83 45;
-  --secondary: 5 150 105;
-  --accent: 132 204 22;
-  --grad-1: 20 83 45;
-  --grad-2: 5 150 105;
-  --grad-3: 132 204 22;
-}
-
-[data-theme="sunset"] {
-  --primary: 154 52 18;
-  --secondary: 219 39 119;
-  --accent: 251 146 60;
-  --grad-1: 194 65 12;
-  --grad-2: 219 39 119;
-  --grad-3: 251 146 60;
-}
-
-[data-theme="midnight"] {
-  --primary: 30 27 75;
-  --secondary: 168 85 247;
-  --accent: 244 114 182;
-  --grad-1: 67 56 202;
-  --grad-2: 168 85 247;
-  --grad-3: 244 114 182;
-}
-
 .dark {
+  --page-bg: 11 17 32;
+  --primary: 148 163 184;
+  --secondary: 191 200 220;
+  --accent: 214 176 90;
+  --grad-1: 96 165 250;
+  --grad-2: 148 163 184;
+  --grad-3: 214 176 90;
   color-scheme: dark;
 }
 
@@ -50,163 +30,93 @@ body {
   background-color: rgb(var(--page-bg));
 }
 
-.dark body,
-body.dark {
-  @apply bg-navy text-slate-100;
+.dark body {
+  @apply text-slate-100;
 }
 
-[data-theme="rose"] {
-  --primary: 136 19 55;
-  --secondary: 225 29 72;
-  --accent: 253 164 175;
-  --grad-1: 136 19 55;
-  --grad-2: 225 29 72;
-  --grad-3: 253 164 175;
+h1,
+h2,
+h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.01em;
 }
 
-[data-theme="mint"] {
-  --primary: 15 118 110;
-  --secondary: 13 148 136;
-  --accent: 110 231 183;
-  --grad-1: 15 118 110;
-  --grad-2: 13 148 136;
-  --grad-3: 110 231 183;
+/* Animated gradient shimmer for headings */
+.text-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 8s linear infinite;
 }
 
-[data-theme="golden"] {
-  --primary: 120 53 15;
-  --secondary: 180 83 9;
-  --accent: 250 204 21;
-  --grad-1: 120 53 15;
-  --grad-2: 180 83 9;
-  --grad-3: 250 204 21;
+@keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
 }
 
-[data-theme="galaxy"] {
-  --primary: 17 24 39;
-  --secondary: 76 29 149;
-  --accent: 250 204 21;
-  --grad-1: 76 29 149;
-  --grad-2: 126 34 206;
-  --grad-3: 250 204 21;
+/* Light sweep across cards on hover */
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
 }
 
-[data-theme="cream"] {
-  --page-bg: 253 248 236;
-  --primary: 92 64 30;
-  --secondary: 180 120 60;
-  --accent: 217 119 6;
-  --grad-1: 92 64 30;
-  --grad-2: 180 120 60;
-  --grad-3: 217 119 6;
+.sheen:hover::after {
+  transform: translateX(120%);
 }
 
-[data-theme="latte"] {
-  --page-bg: 246 237 224;
-  --primary: 111 78 55;
-  --secondary: 166 124 82;
-  --accent: 201 162 122;
-  --grad-1: 111 78 55;
-  --grad-2: 166 124 82;
-  --grad-3: 201 162 122;
+/* Soft fine grid behind the page */
+.grid-bg {
+  background-image:
+    linear-gradient(rgb(var(--primary) / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--primary) / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
 }
 
-[data-theme="vanilla"] {
-  --page-bg: 255 251 240;
-  --primary: 120 90 40;
-  --secondary: 200 160 90;
-  --accent: 230 190 110;
-  --grad-1: 120 90 40;
-  --grad-2: 200 160 90;
-  --grad-3: 230 190 110;
+/* Gentle floating particles */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
 }
 
-[data-theme="sand"] {
-  --page-bg: 245 235 215;
-  --primary: 120 100 70;
-  --secondary: 190 160 110;
-  --accent: 160 130 90;
-  --grad-1: 120 100 70;
-  --grad-2: 190 160 110;
-  --grad-3: 160 130 90;
+.float-slow {
+  animation: float 9s ease-in-out infinite;
 }
 
-[data-theme="honey"] {
-  --page-bg: 255 246 220;
-  --primary: 146 92 14;
-  --secondary: 217 150 30;
-  --accent: 250 204 21;
-  --grad-1: 146 92 14;
-  --grad-2: 217 150 30;
-  --grad-3: 250 204 21;
+/* Fade and rise in on page load */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-[data-theme="peach"] {
-  --page-bg: 255 240 230;
-  --primary: 154 72 52;
-  --secondary: 234 128 96;
-  --accent: 251 182 150;
-  --grad-1: 154 72 52;
-  --grad-2: 234 128 96;
-  --grad-3: 251 182 150;
+.fade-up {
+  animation: fadeUp 1s ease both;
+  animation-delay: 0.9s;
 }
 
-[data-theme="sage"] {
-  --page-bg: 244 242 228;
-  --primary: 77 96 66;
-  --secondary: 132 158 110;
-  --accent: 186 205 160;
-  --grad-1: 77 96 66;
-  --grad-2: 132 158 110;
-  --grad-3: 186 205 160;
-}
-
-[data-theme="oat"] {
-  --page-bg: 243 236 224;
-  --primary: 84 74 62;
-  --secondary: 150 130 105;
-  --accent: 196 170 130;
-  --grad-1: 84 74 62;
-  --grad-2: 150 130 105;
-  --grad-3: 196 170 130;
-}
-
-[data-theme="almond"] {
-  --page-bg: 250 244 232;
-  --primary: 110 86 66;
-  --secondary: 170 130 96;
-  --accent: 216 176 132;
-  --grad-1: 110 86 66;
-  --grad-2: 170 130 96;
-  --grad-3: 216 176 132;
-}
-
-[data-theme="mocha"] {
-  --page-bg: 240 228 212;
-  --primary: 74 50 36;
-  --secondary: 139 94 60;
-  --accent: 196 130 76;
-  --grad-1: 74 50 36;
-  --grad-2: 139 94 60;
-  --grad-3: 196 130 76;
-}
-
-[data-theme="blush"] {
-  --page-bg: 252 243 240;
-  --primary: 130 70 80;
-  --secondary: 200 120 120;
-  --accent: 240 170 170;
-  --grad-1: 130 70 80;
-  --grad-2: 200 120 120;
-  --grad-3: 240 170 170;
-}
-
-[data-theme="ocean"] {
-  --page-bg: 248 250 252;
-  --primary: 30 58 138;
-  --secondary: 124 58 237;
-  --accent: 6 182 212;
-  --grad-1: 30 58 138;
-  --grad-2: 124 58 237;
-  --grad-3: 6 182 212;
+/* Respect users who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

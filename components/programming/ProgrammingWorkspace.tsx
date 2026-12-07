@@ -22,6 +22,18 @@ const EXAMPLES = [
   "Write a program to check prime numbers",
 ];
 
+const C_OPTION: LanguageOption = {
+  id: "c",
+  name: "C",
+  icon: "🔧",
+  reason: "Shows how programs work close to the computer, so it is great for learning the basics.",
+};
+
+// Every programming question always offers C as a choice.
+function ensureC(list: LanguageOption[]): LanguageOption[] {
+  return list.some((l) => l.id === "c" || l.name.toLowerCase() === "c") ? list : [...list, C_OPTION];
+}
+
 type Step = "ask" | "pick" | "lesson";
 
 type LanguagesResponse = { interpretation: string; languages: LanguageOption[] };
@@ -45,7 +57,7 @@ export default function ProgrammingWorkspace() {
       const data = await postJson<LanguagesResponse>("/api/programming/languages", { question: q });
       setQuestion(q);
       setInterpretation(data.interpretation ?? "");
-      setLanguages(data.languages ?? []);
+      setLanguages(ensureC(data.languages ?? []));
       setSelected(null);
       setLesson(null);
       setStep("pick");

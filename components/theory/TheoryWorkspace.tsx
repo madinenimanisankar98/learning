@@ -22,10 +22,13 @@ const EXAMPLES = [
   "Explain machine learning",
 ];
 
+const MARKS = [5, 10, 15, 20];
+
 export default function TheoryWorkspace() {
   const [question, setQuestion] = useState("");
   const [level, setLevel] = useState<Level>("beginner");
   const [telugu, setTelugu] = useState(false);
+  const [marks, setMarks] = useState(10);
   const [lesson, setLesson] = useState<TheoryLesson | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +37,7 @@ export default function TheoryWorkspace() {
     setLoading(true);
     setError(null);
     try {
-      const data = await postJson<TheoryLesson>("/api/theory/explain", { question: q, level, telugu });
+      const data = await postJson<TheoryLesson>("/api/theory/explain", { question: q, level, telugu, marks });
       setQuestion(q);
       setLesson(data);
       addHistoryEntry({ type: "theory", question: q, level, telugu, result: data });
@@ -51,6 +54,22 @@ export default function TheoryWorkspace() {
     setError(null);
   }
 
+  const marksSelector = (
+    <div role="group" aria-label="Answer marks" className="inline-flex rounded-full border border-slate-200 p-1 dark:border-white/10">
+      {MARKS.map((m) => (
+        <button
+          key={m}
+          onClick={() => setMarks(m)}
+          className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+            marks === m ? "bg-brand-gradient text-white shadow" : "text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          {m} marks
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-6 py-10">
       <div className="flex items-center justify-between">
@@ -65,13 +84,19 @@ export default function TheoryWorkspace() {
       </div>
 
       {!lesson && !loading && (
-        <QuestionForm
-          title="What concept do you want to understand?"
-          placeholder="e.g. Explain DBMS normalization"
-          examples={EXAMPLES}
-          loading={loading}
-          onSubmit={generate}
-        />
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">Answer length:</span>
+            {marksSelector}
+          </div>
+          <QuestionForm
+            title="What concept do you want to understand?"
+            placeholder="e.g. Explain DBMS normalization"
+            examples={EXAMPLES}
+            loading={loading}
+            onSubmit={generate}
+          />
+        </div>
       )}
 
       {error && <ErrorBanner message={error} />}
@@ -86,6 +111,7 @@ export default function TheoryWorkspace() {
 
           <div className="flex flex-wrap items-center gap-4">
             <DifficultySelect value={level} onChange={setLevel} />
+            {marksSelector}
             <TeluguToggle checked={telugu} onChange={setTelugu} />
             <button
               onClick={() => generate(question)}
@@ -95,7 +121,7 @@ export default function TheoryWorkspace() {
             </button>
           </div>
 
-          <TheoryView lesson={lesson} />
+          <TheoryView lesson={lesson} marks={marks} />
         </section>
       )}
     </main>

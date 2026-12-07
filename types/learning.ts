@@ -53,4 +53,5 @@ export type TheoryLesson = {
   summary: string;
   revisionPoints: string[];
   teluguSummary?: string;
+  finalExplanation?: string;
 };
