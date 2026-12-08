@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextResponse } from "next/server";
 import { askAiForJson } from "@/lib/ai/gemini";
 import { aiErrorResponse } from "@/lib/ai/errors";
