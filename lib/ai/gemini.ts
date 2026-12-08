@@ -12,7 +12,19 @@ export class AiRequestError extends Error {
   }
 }
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+// Try the configured model first, then fallbacks. If one model name is retired or unavailable,
+// the next one is used automatically, so the site keeps working without manual changes.
+const MODELS = Array.from(
+  new Set(
+    [
+      process.env.GEMINI_MODEL,
+      "gemini-3.5-flash-lite",
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-flash",
+      "gemini-2.0-flash",
+    ].filter((m): m is string => Boolean(m))
+  )
+);
 
 type AskOptions = {
   system: string;
@@ -33,37 +45,48 @@ export async function askAiForJson<T>({ system, user, maxTokens }: AskOptions): 
     );
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+  let lastError: AiRequestError | null = null;
 
-  let response: Response;
-  try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: `${system}\n\nRespond with valid JSON only. No markdown, no code fences.` }],
+  for (const model of MODELS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
         },
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: {
-          maxOutputTokens: maxTokens,
-          temperature: 0.4,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
-  } catch (err) {
-    console.error(err);
-    throw new AiRequestError("Could not reach the AI service. Check your connection and try again.", 502);
-  }
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: `${system}\n\nRespond with valid JSON only. No markdown, no code fences.` }],
+          },
+          contents: [{ role: "user", parts: [{ text: user }] }],
+          generationConfig: {
+            maxOutputTokens: maxTokens,
+            temperature: 0.4,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+    } catch (err) {
+      console.error(err);
+      throw new AiRequestError("Could not reach the AI service. Check your connection and try again.", 502);
+    }
 
-  const data = (await response.json().catch(() => ({}))) as GeminiResponse;
+    const data = (await response.json().catch(() => ({}))) as GeminiResponse;
 
-  if (!response.ok) {
-    console.error("Gemini API error:", response.status, data.error?.message);
+    if (response.ok) {
+      const text = (data.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
+      if (!text) {
+        throw new AiRequestError("The AI returned an empty response. Please try again.", 502);
+      }
+      return parseJsonObject<T>(text);
+    }
+
+    console.error(`Gemini API error (${model}):`, response.status, data.error?.message);
+
     if (response.status === 429) {
       throw new AiRequestError(
         "The free AI limit has been reached for now. Wait a minute and try again, or try again later today.",
@@ -72,19 +95,21 @@ export async function askAiForJson<T>({ system, user, maxTokens }: AskOptions): 
     }
     if (response.status === 400 || response.status === 401 || response.status === 403) {
       throw new AiRequestError(
-        "The AI service rejected the request. Check GEMINI_API_KEY in .env.local, then restart the server.",
+        "The AI service rejected the request. Check GEMINI_API_KEY in your environment settings, then redeploy.",
         502
       );
     }
+
+    // Model not found or temporarily unavailable: try the next model in the list.
+    if (response.status === 404 || response.status >= 500) {
+      lastError = new AiRequestError("The AI service returned an error. Please try again.", 502);
+      continue;
+    }
+
     throw new AiRequestError("The AI service returned an error. Please try again.", 502);
   }
 
-  const text = (data.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
-  if (!text) {
-    throw new AiRequestError("The AI returned an empty response. Please try again.", 502);
-  }
-
-  return parseJsonObject<T>(text);
+  throw lastError ?? new AiRequestError("The AI service is unavailable right now. Please try again.", 502);
 }
 
 function parseJsonObject<T>(text: string): T {
